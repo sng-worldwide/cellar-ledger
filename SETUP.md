@@ -47,4 +47,6 @@ To remove someone: `delete from public.allowed_emails where email = 'friend@exam
 ## Moving data
 
 Use **Backup** in the app's footer to download everything, label photos included, as one file.
+If the last backup is more than 14 days old, a reminder bar at the top offers **Back up now** (on phones it opens the share sheet, so you can save straight to Files or iCloud Drive).
+Change `BK_DAYS` in `index.html` to adjust the interval.
 **Import backup** loads such a file into whoever is signed in.
