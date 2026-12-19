@@ -437,7 +437,7 @@ function show(id){hideAll();openSheet=id;$(id).classList.add('on');$(id).scrollT
 function hideAll(){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));$('veil').classList.remove('on');document.body.style.overflow='';openSheet=null;S.editing=null;chatFor=null;snap()}
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-close]')||e.target.id==='veil')return hideAll();
- if(e.target.closest('[data-soon]')){if(S.view==='list'&&$('show').value==='soon'){$('show').value='in';render();return}S.view='list';$('show').value='soon';$('sort').value='drink';render();$('list').scrollIntoView({behavior:'smooth'});return}
+ if(e.target.closest('[data-soon]')){if(S.view==='list'&&$('show').value==='soon'){$('show').value='in';render();window.scrollTo({top:0,behavior:'smooth'});return}S.view='list';$('show').value='soon';$('sort').value='drink';render();$('list').scrollIntoView({behavior:'smooth'});return}
  const dp=e.target.closest('[data-dupe]');if(dp)return addToDupe(dp.dataset.dupe);
  const ch=e.target.closest('[data-c]');if(ch){S.cur=ch.dataset.c;render();return}
  if(e.target.closest('#newCel,#firstCel'))return openCellar(null);
