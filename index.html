@@ -37,7 +37,7 @@ button{cursor:pointer}
 .stats{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 10px;margin-top:2px}
 .stats b{color:var(--ink);font-weight:600}
 .stat{background:none;border:0;padding:0;font-size:13px;color:var(--wine2);font-weight:500}
-.stat b{color:inherit}
+.stat b{color:inherit}.stat[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
 .primary{background:var(--wine);color:#fff;border:0;border-radius:999px;padding:0 18px;min-height:44px;font-weight:500;font-size:15px;white-space:nowrap}
 .primary:disabled{opacity:.5}
 .ghost{min-height:40px;border:1px solid var(--line);border-radius:999px;padding:0 14px;background:transparent;font-size:14px;color:var(--ink)}
@@ -400,7 +400,7 @@ function render(){
  const n=a=>a.reduce((s,b)=>s+(+b.qty||0),0),tot=a=>a.reduce((s,b)=>s+val(b),0),mtot=a=>a.reduce((s,b)=>s+mval(b),0);
  const thisYr=inC.filter(b=>parseInt(b.drinkBy)===YEAR||parseInt(b.drinkBy)===YEAR+1);
  const past=inC.filter(b=>parseInt(b.drinkBy)&&parseInt(b.drinkBy)<YEAR);
- $('stats').innerHTML=`<span><b>${n(inC)}</b> bottles</span><span><b>${S.cellars.size}</b> ${S.cellars.size===1?'cellar':'cellars'}</span>${n(thisYr)+n(past)?`<button class="stat" data-soon><b>${n(thisYr)+n(past)}</b> to drink</button>`:''}`;
+ $('stats').innerHTML=`<span><b>${n(inC)}</b> bottles</span><span><b>${S.cellars.size}</b> ${S.cellars.size===1?'cellar':'cellars'}</span>${n(thisYr)+n(past)?`<button class="stat" data-soon aria-pressed="${S.view==='list'&&$('show').value==='soon'}"><b>${n(thisYr)+n(past)}</b> to drink</button>`:''}`;
  const cs=[...S.cellars.values()].sort((a,b)=>(a.created||0)-(b.created||0));
  if(S.cur!=='all'&&!S.cellars.has(S.cur))S.cur='all';
  $('chips').innerHTML=`<button class="chip" data-c="all" aria-pressed="${S.cur==='all'}">All cellars<span class="n">${n(inC)}</span></button>`+cs.map(c=>`<button class="chip" data-c="${esc(c.id)}" aria-pressed="${S.cur===c.id}">${esc(c.name)}<span class="n">${n(inC.filter(b=>b.cellarId===c.id))}</span></button>`).join('')+`<button class="chip add" id="newCel">+ New cellar</button>`;
@@ -437,7 +437,7 @@ function show(id){hideAll();openSheet=id;$(id).classList.add('on');$(id).scrollT
 function hideAll(){document.querySelectorAll('.sheet.on').forEach(s=>s.classList.remove('on'));$('veil').classList.remove('on');document.body.style.overflow='';openSheet=null;S.editing=null;chatFor=null;snap()}
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-close]')||e.target.id==='veil')return hideAll();
- if(e.target.closest('[data-soon]')){S.view='list';$('show').value='soon';$('sort').value='drink';render();$('list').scrollIntoView({behavior:'smooth'});return}
+ if(e.target.closest('[data-soon]')){if(S.view==='list'&&$('show').value==='soon'){$('show').value='in';render();return}S.view='list';$('show').value='soon';$('sort').value='drink';render();$('list').scrollIntoView({behavior:'smooth'});return}
  const dp=e.target.closest('[data-dupe]');if(dp)return addToDupe(dp.dataset.dupe);
  const ch=e.target.closest('[data-c]');if(ch){S.cur=ch.dataset.c;render();return}
  if(e.target.closest('#newCel,#firstCel'))return openCellar(null);
