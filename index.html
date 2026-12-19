@@ -960,9 +960,11 @@ $('importIn').addEventListener('change',async e=>{
  for(const c of d.cellars){if(c&&c.id&&c.name){await put('cellars',{...c});}}
  for(const b0 of d.bottles){
   if(!b0||!b0.id)continue;const b={...b0};
-  if(b.photoId&&!String(b.photoId).startsWith(mine)){
-   const raw=photos[b.photoId];delete b.photoId;
-   if(raw){try{const r=await CL.assets.upload(b64ToBlob(raw,'image/jpeg'));b.photoId=r.id;ph++}catch(x){}}
+  if(b.photoId){
+   // Re-upload any photo the backup carries (so a restore works even if the original was deleted); keep links to your own existing photos otherwise.
+   const raw=photos[b.photoId],own=String(b.photoId).startsWith(mine);
+   if(raw){try{const r=await CL.assets.upload(b64ToBlob(raw,'image/jpeg'));b.photoId=r.id;ph++}catch(x){if(!own)delete b.photoId}}
+   else if(!own)delete b.photoId;
   }
   await put('bottles',b);n++;
   if(n%5===0)toast(`Imported ${n} of ${d.bottles.length} wines…`);
