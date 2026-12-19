@@ -1,0 +1,21 @@
+# Keeps the free Supabase project from pausing after a week without activity.
+# Every 3 days it runs a tiny database query using the public (publishable) key.
+name: Keep Supabase awake
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query the database
+        run: |
+          code=$(curl -s -o out.txt -w "%{http_code}" -X POST \
+            "https://nwdqllhjreasmdxbdpny.supabase.co/rest/v1/rpc/is_invited" \
+            -H "apikey: sb_publishable_iO_oU-QrD3x-JMnf4LG_eg_Q7vfGQKD" \
+            -H "Content-Type: application/json" -d '{}')
+          echo "HTTP $code: $(cat out.txt)"
+          test "$code" = "200"
