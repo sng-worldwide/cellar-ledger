@@ -902,7 +902,7 @@ function csv(){
 }
 $('exportBtn').addEventListener('click',async()=>{
  if(!S.bottles.size){toast('Nothing to export yet.');return}
- const data=csv(),filename='wine-cellar-'+today()+'.csv';
+ const data=csv(),filename='cellar-ledger-'+today()+'.csv';
  if(S.downloads){try{await S.downloads.save({filename,data});return}catch(e){if(e&&/declin|cancel|abort/i.test(e.code+' '+e.message))return}}
  try{await navigator.clipboard.writeText(data);toast('Copied as CSV. Paste it into a spreadsheet.')}catch(e){toast('Export is not available in this view.')}
 });
